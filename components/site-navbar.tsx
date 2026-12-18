@@ -1,18 +1,26 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { MenuIcon, XIcon } from "lucide-react"
+import {
+  MenuIcon,
+  SearchIcon,
+  ShoppingBagIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
-  { href: "/jobs", label: "Browse Jobs" },
-  { href: "/companies", label: "Company" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/", label: "Home" },
+  { href: "/listings", label: "Browse Listings" },
+  { href: "/categories", label: "Categories" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
 ]
 
 function isLinkActive(pathname: string, href: string) {
@@ -24,29 +32,28 @@ export function SiteNavbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 text-slate-950 backdrop-blur-xl dark:border-white/10 dark:bg-[#05030b]/95 dark:text-white">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav
           aria-label="Main navigation"
-          className="flex h-14 items-center justify-between rounded-2xl border border-white/6 bg-[#222] pr-2 pl-5 shadow-lg"
+          className="flex h-18 items-center justify-between"
         >
           <Link
             href="/"
-            aria-label="HireLoop home"
-            className="flex shrink-0 items-center"
+            aria-label="Bechedaw.com home"
+            className="flex shrink-0 items-center gap-2"
           >
-            <Image
-              src="/hireloop-logo.png"
-              alt="HireLoop"
-              width={154}
-              height={44}
-              priority
-              className="h-7 w-auto"
-            />
+            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white shadow-[0_8px_24px_rgba(217,70,239,0.24)]">
+              <ShoppingBagIcon className="size-5" aria-hidden />
+            </span>
+            <span className="text-lg font-bold tracking-tight text-slate-950 dark:text-white">
+              Bechedaw
+              <span className="bg-gradient-to-r from-fuchsia-400 to-violet-400 bg-clip-text text-transparent">.com</span>
+            </span>
           </Link>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <ul className="flex items-center gap-5">
+          <div className="hidden items-center gap-5 xl:flex">
+            <ul className="flex items-center gap-1">
               {navLinks.map((link) => {
                 const active = isLinkActive(pathname, link.href)
 
@@ -56,10 +63,10 @@ export function SiteNavbar() {
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "rounded-lg px-2 py-1.5 text-sm transition-colors hover:text-white",
+                        "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         active
-                          ? "font-medium text-white"
-                          : "text-white/70"
+                          ? "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-200"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                       )}
                     >
                       {link.label}
@@ -69,42 +76,60 @@ export function SiteNavbar() {
               })}
             </ul>
 
-            <div className="mx-3 h-5 w-px bg-white/15" aria-hidden="true" />
+            <Link
+              href="/listings"
+              aria-label="Search listings"
+              className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-50 hover:text-fuchsia-700 dark:border-white/10 dark:text-slate-300 dark:hover:border-fuchsia-400/40 dark:hover:bg-fuchsia-400/10 dark:hover:text-fuchsia-200"
+            >
+              <SearchIcon className="size-4" aria-hidden />
+            </Link>
+
+            <ThemeToggle />
 
             <Link
               href="/sign-in"
               className={cn(
                 buttonVariants({ variant: "ghost" }),
-                "text-primary hover:text-primary"
+                "h-10 px-3 text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-white",
               )}
             >
+              <UserIcon className="size-4" aria-hidden />
               Sign In
             </Link>
 
             <Link
               href="/sign-up"
-              className={cn(buttonVariants(), "rounded-xl")}
+              className={cn(buttonVariants(), "h-10 rounded-xl px-4")}
             >
-              Get Started
+              Register
             </Link>
           </div>
 
+          <div className="flex items-center gap-2 xl:hidden">
+            <ThemeToggle />
           <button
             type="button"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              menuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex size-9 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-50 hover:text-fuchsia-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-500 dark:border-white/10 dark:text-slate-200 dark:hover:border-fuchsia-400/40 dark:hover:bg-fuchsia-400/10 dark:hover:text-fuchsia-200"
           >
-            {menuOpen ? <XIcon aria-hidden="true" /> : <MenuIcon aria-hidden="true" />}
+            {menuOpen ? (
+              <XIcon aria-hidden="true" />
+            ) : (
+              <MenuIcon aria-hidden="true" />
+            )}
           </button>
+          </div>
         </nav>
 
         {menuOpen && (
           <div
             id="mobile-navigation"
-            className="mt-2 rounded-2xl border border-white/6 bg-[#222] p-3 shadow-lg lg:hidden"
+            className="absolute left-4 right-4 top-[4.5rem] rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_20px_50px_rgba(217,70,239,0.14)] dark:border-white/10 dark:bg-[#100b17] xl:hidden"
           >
             <ul className="flex flex-col gap-1">
               {navLinks.map((link) => {
@@ -117,10 +142,10 @@ export function SiteNavbar() {
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
                       className={cn(
-                        "block rounded-lg px-3 py-2 text-sm transition-colors hover:bg-white/10 hover:text-white",
+                        "block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                         active
-                          ? "bg-white/10 font-medium text-white"
-                          : "text-white/70"
+                          ? "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-200"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                       )}
                     >
                       {link.label}
@@ -130,11 +155,14 @@ export function SiteNavbar() {
               })}
             </ul>
 
-            <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3">
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 dark:border-white/10">
               <Link
                 href="/sign-in"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm text-primary hover:bg-white/10"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "h-10 rounded-xl",
+                )}
               >
                 Sign In
               </Link>
@@ -142,9 +170,9 @@ export function SiteNavbar() {
               <Link
                 href="/sign-up"
                 onClick={() => setMenuOpen(false)}
-                className={cn(buttonVariants(), "w-full rounded-xl")}
+                className={cn(buttonVariants(), "h-10 w-full rounded-xl")}
               >
-                Get Started
+                Register
               </Link>
             </div>
           </div>
