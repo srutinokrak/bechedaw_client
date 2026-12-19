@@ -1,29 +1,23 @@
 'use client'
-import { AuthForm } from '@/components/auth-form';
-import { authClient } from '@/lib/auth-client';
-type AuthformData = {
-  name: string
-  email: string
-  password: string
+import { AuthForm, type AuthFormData } from "@/components/auth-form"
+import { authClient } from "@/lib/auth-client"
+
+export default function SignInPage() {
+  const handleSignIn = async ({ email, password }: AuthFormData) => {
+    const { error } = await authClient.signIn.email({
+      email,
+      password,
+      rememberMe: true,
+      callbackURL: "/",
+    })
+
+    if (error) throw error
+  }
+
+  return (
+    <main className="flex min-h-[calc(100vh-18rem)] items-center justify-center bg-[#faf8ff] px-4 py-10 sm:px-6 lg:px-8">
+      <AuthForm mode="signin" onSubmit={handleSignIn} />
+    </main>
+  )
 }
 
-const SignInPage = () => {
-    const handleSignin = async (data:AuthformData) =>{
-      const { data:SignInResponse, error } = await authClient.signIn.email({
-    email: data.email, 
-    password: data.password, 
-    rememberMe:true,
-    callbackURL: '/', // An optional URL to redirect to after the user signs in. (optional)
-});
-console.log('suign in response',SignInResponse,error);
-    if (error) throw error; // sends the message to the form to show it
-    }
-
-    return (
-        <main className="flex min-h-svh items-center justify-center px-4 py-16">
-            <AuthForm mode="signin" onSubmit={handleSignin}/>
-        </main>
-    );
-};
-
-export default SignInPage;
