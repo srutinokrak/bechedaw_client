@@ -167,8 +167,6 @@ export function ListingsBrowser({ initialSearch, initialCategoryId }: Props) {
       query.set("sortOrder", "desc")
     }
 
-    setLoading(true)
-    setError(null)
     getListings(query)
       .then((result) => {
         if (!active) return
@@ -191,10 +189,19 @@ export function ListingsBrowser({ initialSearch, initialCategoryId }: Props) {
     }
   }, [page, submittedSearch, categoryId, condition, minPrice, maxPrice, sort, refresh])
 
-  const retry = useCallback(() => setRefresh((value) => value + 1), [])
+  const beginSearch = useCallback(() => {
+    setLoading(true)
+    setError(null)
+  }, [])
+
+  const retry = useCallback(() => {
+    beginSearch()
+    setRefresh((value) => value + 1)
+  }, [beginSearch])
 
   function applyFilters(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    beginSearch()
     setPage(1)
     setSubmittedSearch(search.trim())
   }
@@ -203,8 +210,14 @@ export function ListingsBrowser({ initialSearch, initialCategoryId }: Props) {
     setter: (value: string) => void,
     value: string,
   ) {
+    beginSearch()
     setter(value)
     setPage(1)
+  }
+
+  function changePage(nextPage: number) {
+    beginSearch()
+    setPage(nextPage)
   }
 
   return (
@@ -396,7 +409,7 @@ export function ListingsBrowser({ initialSearch, initialCategoryId }: Props) {
                       listing={listing}
                       categoryName={
                         categories.find((category) => category._id === listing.categoryId)?.name ??
-                        "Marketplace"
+                        "Category unavailable"
                       }
                     />
                   ))}
@@ -407,7 +420,7 @@ export function ListingsBrowser({ initialSearch, initialCategoryId }: Props) {
                     <button
                       type="button"
                       disabled={page <= 1}
-                      onClick={() => setPage((value) => Math.max(1, value - 1))}
+                      onClick={() => changePage(Math.max(1, page - 1))}
                       className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium disabled:opacity-40 dark:border-white/10 dark:bg-[#100c16]"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" /> Previous
@@ -418,7 +431,7 @@ export function ListingsBrowser({ initialSearch, initialCategoryId }: Props) {
                     <button
                       type="button"
                       disabled={page >= totalPages}
-                      onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+                      onClick={() => changePage(Math.min(totalPages, page + 1))}
                       className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium disabled:opacity-40 dark:border-white/10 dark:bg-[#100c16]"
                     >
                       Next <ArrowRight className="size-4" aria-hidden="true" />

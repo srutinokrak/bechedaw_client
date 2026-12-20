@@ -136,3 +136,11 @@ export async function getListings(query: URLSearchParams): Promise<ListingPage> 
     },
   }
 }
+
+export async function getListing(id: string): Promise<Listing> {
+  const payload = await getPayload(`/listings/${encodeURIComponent(id)}`)
+  if (!isListing(payload.listing)) {
+    throw new Error("Marketplace service returned invalid listing data.")
+  }
+  return payload.listing
+}

@@ -2,10 +2,16 @@
 
 import { useTheme } from "next-themes"
 import { MoonIcon, SunIcon } from "lucide-react"
+import { useSyncExternalStore } from "react"
+
+const subscribe = () => () => {}
+const getClientSnapshot = () => true
+const getServerSnapshot = () => false
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
+  const mounted = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot)
+  const isDark = mounted && resolvedTheme === "dark"
 
   return (
     <button
