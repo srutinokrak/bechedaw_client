@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   MenuIcon,
   SearchIcon,
@@ -13,6 +13,8 @@ import {
 
 import { buttonVariants } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { signOut, useSession } from "@/lib/auth-client"
+import { getDashboardPath } from "@/lib/dashboard-navigation"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
@@ -29,7 +31,29 @@ function isLinkActive(pathname: string, href: string) {
 
 export function SiteNavbar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const { data: session, isPending } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [authActionError, setAuthActionError] = useState<string | null>(null)
+  const user = session?.user
+  const dashboardPath = getDashboardPath(user?.role)
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    setAuthActionError(null)
+    try {
+      const result = await signOut()
+      if (result.error) throw result.error
+      setMenuOpen(false)
+      router.replace("/")
+      router.refresh()
+    } catch {
+      setAuthActionError("Could not sign out. Please try again.")
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 text-slate-950 backdrop-blur-xl dark:border-white/10 dark:bg-[#05030b]/95 dark:text-white">
@@ -86,23 +110,37 @@ export function SiteNavbar() {
 
             <ThemeToggle />
 
-            <Link
-              href="/sign-in"
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "h-10 px-3 text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-white",
-              )}
-            >
-              <UserIcon className="size-4" aria-hidden />
-              Sign In
-            </Link>
+            {isPending ? (
+              <span role="status" className="px-3 text-sm text-slate-500 dark:text-slate-400">Checking account…</span>
+            ) : user ? (
+              <div className="flex items-center gap-2">
+                <span className="max-w-32 truncate text-sm font-medium text-slate-600 dark:text-slate-300">{user.name}</span>
+                {dashboardPath && <Link href={dashboardPath} className={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3")}>Dashboard</Link>}
+                <button type="button" onClick={handleSignOut} disabled={signingOut} className={cn(buttonVariants(), "h-10 rounded-xl px-4")}>
+                  {signingOut ? "Signing out…" : "Sign out"}
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  className={cn(
+                    buttonVariants({ variant: "ghost" }),
+                    "h-10 px-3 text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-white",
+                  )}
+                >
+                  <UserIcon className="size-4" aria-hidden />
+                  Sign In
+                </Link>
 
-            <Link
-              href="/sign-up"
-              className={cn(buttonVariants(), "h-10 rounded-xl px-4")}
-            >
-              Register
-            </Link>
+                <Link
+                  href="/sign-up"
+                  className={cn(buttonVariants(), "h-10 rounded-xl px-4")}
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-2 xl:hidden">
@@ -156,27 +194,41 @@ export function SiteNavbar() {
             </ul>
 
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 dark:border-white/10">
-              <Link
-                href="/sign-in"
-                onClick={() => setMenuOpen(false)}
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "h-10 rounded-xl",
-                )}
-              >
-                Sign In
-              </Link>
+              {isPending ? (
+                <span role="status" className="col-span-2 px-2 py-2 text-sm text-slate-500 dark:text-slate-400">Checking account…</span>
+              ) : user ? (
+                <>
+                  {dashboardPath && <Link href={dashboardPath} onClick={() => setMenuOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-xl")}>Dashboard</Link>}
+                  <button type="button" onClick={handleSignOut} disabled={signingOut} className={cn(buttonVariants(), "h-10 w-full rounded-xl")}>
+                    {signingOut ? "Signing out…" : "Sign out"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/sign-in"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "h-10 rounded-xl",
+                    )}
+                  >
+                    Sign In
+                  </Link>
 
-              <Link
-                href="/sign-up"
-                onClick={() => setMenuOpen(false)}
-                className={cn(buttonVariants(), "h-10 w-full rounded-xl")}
-              >
-                Register
-              </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(buttonVariants(), "h-10 w-full rounded-xl")}
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
+        {authActionError && <p role="alert" className="pb-3 text-right text-xs text-red-700 dark:text-red-300">{authActionError}</p>}
       </div>
     </header>
   )
