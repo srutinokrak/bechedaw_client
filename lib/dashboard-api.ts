@@ -325,6 +325,23 @@ export async function promoteUserToSeller(id: string) {
   )
 }
 
+export async function reviewSellerAccount(input: {
+  userId: string
+  status: "approved" | "rejected"
+  rejectionReason?: string
+}) {
+  return dashboardRequest<{ message: string }>(
+    `/users/admin/${encodeURIComponent(input.userId)}/seller-review`,
+    {
+      method: "PATCH",
+      body: jsonBody({
+        status: input.status,
+        ...(input.rejectionReason ? { rejectionReason: input.rejectionReason } : {}),
+      }),
+    },
+  )
+}
+
 export async function getSellerApplications(status?: string) {
   const query = status ? `?status=${encodeURIComponent(status)}` : ""
   return dashboardRequest<{ applications: SellerApplication[] }>(`/seller-applications/all${query}`)

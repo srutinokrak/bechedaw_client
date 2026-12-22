@@ -16,6 +16,7 @@ import {
   promoteUserToSeller,
   refundOrder,
   removeAdminListing,
+  reviewSellerAccount,
   reviewListing,
   reviewSellerApplication,
   saveCategory,
@@ -131,6 +132,21 @@ export function AdminUsersPage() {
       setActionError(cause instanceof Error ? cause.message : "Could not promote this account.")
     }
   }
+  async function reviewPendingSellerAccount(user: DashboardUser, status: "approved" | "rejected") {
+    const rejectionInput = status === "rejected"
+      ? window.prompt("Reason for rejection (optional):")
+      : undefined
+    if (rejectionInput === null) return
+    const rejectionReason = rejectionInput?.trim()
+    if (!window.confirm(`${status === "approved" ? "Approve" : "Reject"} ${user.name}'s seller account?`)) return
+    try {
+      await reviewSellerAccount({ userId: user._id, status, rejectionReason })
+      setNotice(`${user.name}'s seller account was ${status}.`)
+      state.reload()
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : "Could not review this seller account.")
+    }
+  }
 
   return (
     <>
@@ -154,6 +170,10 @@ export function AdminUsersPage() {
               <td className="px-5 py-4 capitalize">{user.role}</td><td className="px-5 py-4">{user.sellerStatus ? <StatusBadge status={user.sellerStatus} /> : "—"}</td><td className="px-5 py-4">{user.isBanned ? <StatusBadge status="banned" /> : <StatusBadge status="active" />}</td>
               <td className="px-5 py-4"><div className="flex flex-wrap gap-3 text-xs font-semibold">
                 <Link href={`/dashboard/admin/orders?buyerId=${encodeURIComponent(user._id)}`} className="text-violet-700 underline dark:text-violet-300">View orders</Link>
+                {user.role === "seller" && user.sellerStatus === "pending" && <>
+                  <button type="button" onClick={() => reviewPendingSellerAccount(user, "approved")} className="text-emerald-700 underline dark:text-emerald-300">Approve seller</button>
+                  <button type="button" onClick={() => reviewPendingSellerAccount(user, "rejected")} className="text-red-700 underline dark:text-red-300">Reject seller</button>
+                </>}
                 {user.role === "user" && <button onClick={() => promote(user)} className="text-violet-700 underline dark:text-violet-300">Promote to seller</button>}
                 {user.role !== "admin" && <button onClick={() => changeBan(user)} className="text-red-700 underline dark:text-red-300">{user.isBanned ? "Unban" : "Ban"}</button>}
               </div></td>
