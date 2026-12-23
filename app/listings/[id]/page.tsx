@@ -2,9 +2,11 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { use, useEffect, useState } from "react"
-import { ArrowLeft, MapPin, PackageSearch, RefreshCw, ShieldCheck } from "lucide-react"
+import { use, useEffect, useState, type FormEvent } from "react"
+import { ArrowLeft, LoaderCircle, MapPin, PackageSearch, RefreshCw, ShieldCheck } from "lucide-react"
 
+import { useSession } from "@/lib/auth-client"
+import { createCheckoutSession, createOrderForCheckout } from "@/lib/dashboard-api"
 import { getCategories, getListing, type Category, type Listing } from "@/lib/marketplace-api"
 
 function listingImageUrl(value: string | undefined): string | null {
@@ -27,12 +29,17 @@ export default function ListingDetailsPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = use(params)
+  const { data: session, isPending: sessionPending } = useSession()
   const [listing, setListing] = useState<Listing | null>(null)
   const [category, setCategory] = useState<Category | null>(null)
   const [categoryError, setCategoryError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retry, setRetry] = useState(0)
+  const [shippingAddress, setShippingAddress] = useState("")
+  const [pendingOrder, setPendingOrder] = useState<{ listingId: string; orderId: string } | null>(null)
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
+  const [checkoutPending, setCheckoutPending] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -67,6 +74,41 @@ export default function ListingDetailsPage({
   }, [id, retry])
 
   const image = listingImageUrl(listing?.images[0])
+  const role = session?.user?.role
+  const canPurchase = role === "user" || role === "seller"
+  const pendingOrderId =
+    listing && pendingOrder?.listingId === listing._id ? pendingOrder.orderId : null
+
+  async function handleBuyNow(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!listing) return
+
+    setCheckoutPending(true)
+    setCheckoutError(null)
+    try {
+      let orderId = pendingOrderId
+      if (!orderId) {
+        const { order } = await createOrderForCheckout({
+          listingId: listing._id,
+          shippingAddress,
+        })
+        orderId = order._id
+        setPendingOrder({ listingId: listing._id, orderId })
+      }
+      const { checkoutUrl } = await createCheckoutSession(orderId)
+      const checkout = new URL(checkoutUrl)
+      if (checkout.protocol !== "https:" || checkout.hostname !== "checkout.stripe.com") {
+        throw new Error("The payment provider returned an invalid checkout URL.")
+      }
+      window.location.assign(checkout.href)
+    } catch (cause) {
+      setCheckoutError(
+        cause instanceof Error ? cause.message : "Could not start secure checkout. Please try again.",
+      )
+    } finally {
+      setCheckoutPending(false)
+    }
+  }
 
   return (
     <main className="min-h-[60vh] bg-[#faf8ff] px-4 py-10 text-slate-950 dark:bg-[#090710] dark:text-white sm:px-6 lg:px-8">
@@ -162,15 +204,66 @@ export default function ListingDetailsPage({
                 <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
                 <p>Listings are reviewed by Bechedaw before being made available to the community.</p>
               </div>
-              <Link
-                href="/sign-in"
-                className="mt-7 inline-flex h-12 items-center justify-center rounded-xl bg-violet-800 px-6 text-sm font-semibold text-white transition hover:bg-violet-700"
-              >
-                Sign in to continue
-              </Link>
-              <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
-                Secure checkout will be available from your account.
-              </p>
+              {sessionPending ? (
+                <div role="status" className="mt-7 flex h-12 items-center justify-center gap-2 rounded-xl bg-violet-50 text-sm font-medium text-violet-800 dark:bg-violet-400/10 dark:text-violet-200">
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                  Checking your sign-in status…
+                </div>
+              ) : canPurchase ? (
+                <form onSubmit={handleBuyNow} className="mt-7 space-y-3">
+                  <label htmlFor="shipping-address" className="block text-sm font-medium">
+                    Shipping address
+                  </label>
+                  <textarea
+                    id="shipping-address"
+                    required
+                    minLength={5}
+                    disabled={checkoutPending || Boolean(pendingOrderId)}
+                    value={shippingAddress}
+                    onChange={(event) => setShippingAddress(event.target.value)}
+                    placeholder="Enter your delivery address"
+                    className="min-h-24 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-[#181321]"
+                  />
+                  {pendingOrderId && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      This address is saved with your pending order.
+                    </p>
+                  )}
+                  {checkoutError && (
+                    <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+                      {checkoutError}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={checkoutPending}
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-800 px-6 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {checkoutPending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+                    {checkoutPending
+                      ? "Starting secure checkout…"
+                      : pendingOrderId
+                        ? "Retry secure checkout"
+                        : "Buy Now"}
+                  </button>
+                </form>
+              ) : role === "admin" ? (
+                <p className="mt-7 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600 dark:bg-white/5 dark:text-slate-300">
+                  Purchases are available to buyer and seller accounts.
+                </p>
+              ) : (
+                <>
+                  <Link
+                    href={`/sign-in?callbackURL=${encodeURIComponent(`/listings/${id}`)}`}
+                    className="mt-7 inline-flex h-12 items-center justify-center rounded-xl bg-violet-800 px-6 text-sm font-semibold text-white transition hover:bg-violet-700"
+                  >
+                    Sign in to continue
+                  </Link>
+                  <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+                    Sign in to continue to secure checkout.
+                  </p>
+                </>
+              )}
             </div>
           </article>
         )}

@@ -228,6 +228,23 @@ export async function getOrder(id: string) {
   return dashboardRequest<{ order: DashboardOrder }>(`/orders/${encodeURIComponent(id)}`)
 }
 
+export async function createOrderForCheckout(input: {
+  listingId: string
+  shippingAddress: string
+}) {
+  return dashboardRequest<{ order: DashboardOrder }>("/orders", {
+    method: "POST",
+    body: jsonBody(input),
+  })
+}
+
+export async function createCheckoutSession(orderId: string) {
+  return dashboardRequest<{ checkoutUrl: string }>("/payments/checkout", {
+    method: "POST",
+    body: jsonBody({ orderId }),
+  })
+}
+
 export async function cancelOrder(id: string) {
   return dashboardRequest<{ message: string }>(`/orders/${encodeURIComponent(id)}/cancel`, {
     method: "PATCH",

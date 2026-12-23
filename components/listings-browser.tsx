@@ -105,9 +105,12 @@ function ListingCard({
               <span className="line-clamp-1">{listing.location}</span>
             </p>
           </div>
-          <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-violet-50 px-3 text-xs font-semibold text-violet-800 transition group-hover:bg-violet-100 dark:bg-violet-400/10 dark:text-violet-200 dark:group-hover:bg-violet-400/20">
+          <Link
+            href={`/listings/${encodeURIComponent(listing._id)}`}
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-violet-50 px-3 text-xs font-semibold text-violet-800 transition group-hover:bg-violet-100 dark:bg-violet-400/10 dark:text-violet-200 dark:group-hover:bg-violet-400/20"
+          >
             Details <ArrowRight className="size-3.5" aria-hidden="true" />
-          </span>
+          </Link>
         </div>
       </div>
     </article>
