@@ -13,7 +13,7 @@ export type Listing = {
   images: string[]
   price: number
   categoryId: string
-  condition: "new" | "like-new" | "used" | "refurbished"
+  condition: "new" | "like-new" | "used" | "refurbished" | "good"
   location: string
   sellerId: string
   status: "pending" | "approved" | "rejected" | "sold" | "active"
@@ -63,7 +63,8 @@ function isListing(value: unknown): value is Listing {
     (value.condition === "new" ||
       value.condition === "like-new" ||
       value.condition === "used" ||
-      value.condition === "refurbished") &&
+      value.condition === "refurbished" ||
+      value.condition === "good") &&
     typeof value.location === "string" &&
     typeof value.sellerId === "string" &&
     (value.status === "pending" ||

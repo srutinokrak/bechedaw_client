@@ -1,8 +1,10 @@
+"use client"
+
+import Image from "next/image"
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import {
   ArrowRightIcon,
-  LaptopIcon,
-  MapPinIcon,
   PackageCheckIcon,
   SearchIcon,
   ShieldCheckIcon,
@@ -10,11 +12,64 @@ import {
   SparklesIcon,
   StarIcon,
 } from "lucide-react"
-
-const trendingSearches = ["iPhone", "Furniture", "Motorbike", "Laptop"]
+import {
+  getCategories,
+  getListings,
+  type Category,
+  type Listing,
+} from "@/lib/marketplace-api"
 
 export function HeroSection() {
+  const [categories, setCategories] = useState<Category[]>([])
+  const [featuredListings, setFeaturedListings] = useState<Listing[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    async function fetchData() {
+      try {
+        const [categoryData, listingData] = await Promise.all([
+          getCategories(),
+          getListings(
+            new URLSearchParams({
+              limit: "6",
+              sortBy: "createdAt",
+              sortOrder: "desc",
+            }),
+          ),
+        ])
+        if (active) {
+          setCategories(categoryData)
+          setFeaturedListings(listingData.listings)
+          setError(null)
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not load marketplace listings.",
+          )
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void fetchData()
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  function formatPrice(price: number): string {
+    return `৳${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(price)}`
+  }
+
   return (
+    <>
     <section className="relative overflow-hidden bg-white px-4 py-16 text-slate-950 sm:px-6 sm:py-20 lg:min-h-[680px] lg:py-24 dark:bg-[#05030b] dark:text-white">
       <div
         aria-hidden
@@ -25,8 +80,8 @@ export function HeroSection() {
         className="pointer-events-none absolute right-[-120px] bottom-[-180px] size-[420px] rounded-full border-[70px] border-fuchsia-500/5 dark:border-fuchsia-500/10"
       />
 
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
-        <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
+      <div className="relative mx-auto flex w-full max-w-7xl items-center">
+        <div className="mx-auto max-w-4xl text-center">
           <p className="inline-flex items-center gap-2 rounded-full border border-fuchsia-200 bg-fuchsia-50 px-3 py-1.5 text-xs font-semibold text-fuchsia-700 shadow-sm dark:border-fuchsia-400/30 dark:bg-white/5 dark:text-fuchsia-300">
             <SparklesIcon className="size-3.5" aria-hidden />
             Trusted community marketplace
@@ -46,7 +101,7 @@ export function HeroSection() {
 
           <form
             action="/listings"
-            className="mx-auto mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_18px_50px_rgba(76,29,149,0.1)] sm:flex-row lg:mx-0 dark:border-white/10 dark:bg-[#120d19] dark:shadow-[0_18px_50px_rgba(217,70,239,0.12)]"
+            className="mx-auto mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_18px_50px_rgba(76,29,149,0.1)] sm:flex-row dark:border-white/10 dark:bg-[#120d19] dark:shadow-[0_18px_50px_rgba(217,70,239,0.12)]"
           >
             <div className="flex min-h-11 flex-1 items-center gap-2 px-3">
               <SearchIcon className="size-4 shrink-0 text-fuchsia-400" aria-hidden />
@@ -68,22 +123,22 @@ export function HeroSection() {
             </button>
           </form>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
               Popular:
             </span>
-            {trendingSearches.map((item) => (
+            {categories.map((category) => (
               <Link
-                key={item}
-                href={`/listings?q=${encodeURIComponent(item.toLowerCase())}`}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-50 hover:text-fuchsia-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-fuchsia-400/50 dark:hover:bg-fuchsia-400/10 dark:hover:text-fuchsia-200"
+                key={category._id}
+                href={`/listings?categoryId=${encodeURIComponent(category._id)}`}
+                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-50 hover:text-fuchsia-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-fuchsia-400/50 dark:hover:bg-fuchsia-50 dark:hover:text-fuchsia-200"
               >
-                {item}
+                {category.name}
               </Link>
             ))}
           </div>
 
-          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/sign-up"
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-600 px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
@@ -100,7 +155,12 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+      </div>
+    </section>
+
+    <div className="bg-[#faf8ff] px-4 py-12 text-slate-950 sm:px-6 lg:px-8 dark:bg-[#090710] dark:text-white">
+      <div className="mx-auto w-full max-w-7xl space-y-12">
+        <div className="relative mx-auto w-full">
           <div className="absolute -left-5 top-16 z-10 hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_16px_40px_rgba(76,29,149,0.12)] sm:flex sm:items-center sm:gap-3 dark:border-white/10 dark:bg-[#171020] dark:shadow-[0_16px_40px_rgba(217,70,239,0.12)]">
             <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
               <ShieldCheckIcon className="size-5" aria-hidden />
@@ -111,74 +171,181 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="relative ml-auto w-[94%] rounded-[2rem] border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 via-white to-violet-100 p-4 shadow-[0_30px_80px_rgba(76,29,149,0.14)] sm:p-5 dark:border-fuchsia-400/30 dark:bg-gradient-to-br dark:from-[#250d2b] dark:via-[#46174e] dark:to-[#842b83] dark:shadow-[0_30px_80px_rgba(217,70,239,0.2)]">
-            <div className="rounded-[1.35rem] border border-slate-200 bg-white/95 p-4 sm:p-5 dark:border-white/10 dark:bg-[#100b17]/90">
+          <section aria-labelledby="fresh-finds-heading" className="relative mx-auto w-full rounded-[2rem] border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 via-white to-violet-100 p-4 shadow-[0_30px_80px_rgba(76,29,149,0.14)] sm:p-5 dark:border-fuchsia-400/30 dark:bg-gradient-to-br dark:from-[#250d2b] dark:via-[#46174e] dark:to-[#842b83] dark:shadow-[0_30px_80px_rgba(217,70,239,0.2)]">
+            <div className="rounded-[1.35rem] border border-slate-200 bg-white/95 p-4 sm:p-5 dark:border-white/10 dark:bg-gradient-to-br dark:from-[#100b17]/90 dark:via-[#46174e] dark:to-[#842b83] dark:shadow-[0_30px_80px_rgba(217,70,239,0.2)]">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-fuchsia-700 dark:text-fuchsia-300">
                     Fresh finds
                   </p>
-                  <p className="mt-1 text-lg font-bold text-slate-950 dark:text-white">
+                  <h2 id="fresh-finds-heading" className="mt-1 text-lg font-bold text-slate-950 dark:text-white">
                     Popular near you
-                  </p>
+                  </h2>
                 </div>
                 <span className="rounded-full bg-fuchsia-50 px-3 py-1 text-xs font-semibold text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-200">
                   Dhaka
                 </span>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <article className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
-                  <div className="flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-100 to-violet-100 text-fuchsia-700 dark:from-fuchsia-500/20 dark:to-violet-500/20 dark:text-fuchsia-300">
-                    <SmartphoneIcon className="size-12" strokeWidth={1.5} aria-hidden />
-                  </div>
-                  <p className="mt-3 text-sm font-semibold text-slate-950 dark:text-white">
-                    iPhone 13
+              {loading ? (
+                <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-white/5 animate-pulse">
+                  {Array.from({ length: 3 }, (_, i) => (
+                    <div key={i} className="h-24 rounded-xl bg-slate-100 dark:bg-white/5 animate-pulse" />
+                  ))}
+                </div>
+              ) : error ? (
+                <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-white/15 dark:bg-white/5">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+                    Error loading listings
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Excellent condition</p>
-                  <div className="mt-3 flex items-end justify-between">
-                    <p className="font-bold text-fuchsia-700 dark:text-fuchsia-300">৳48,500</p>
-                    <span className="flex items-center gap-1 text-xs text-amber-500">
-                      <StarIcon className="size-3 fill-current" aria-hidden />
-                      4.9
-                    </span>
-                  </div>
-                </article>
+                  <p className="text-slate-400 dark:text-slate-500">
+                    Please try again later.
+                  </p>
+                </div>
+              ) : featuredListings.length === 0 ? (
+                <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-white/15 dark:bg-white/5">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+                    No featured listings yet
+                  </p>
+                  <p className="text-slate-400 dark:text-slate-500">
+                    Be the first to add a listing to the marketplace.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {featuredListings.map((listing) => (
+                    <article key={listing._id} className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
+                      <div className="relative flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-100 to-violet-100 text-fuchsia-700 dark:from-fuchsia-500/20 dark:to-violet-500/20 dark:text-fuchsia-300">
+                        {listing.images[0] ? (
+                          <Image
+                            src={listing.images[0]}
+                            alt={listing.title}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 640px) 50vw, 240px"
+                            className="rounded-xl object-cover"
+                          />
+                        ) : (
+                          <SmartphoneIcon className="size-12" strokeWidth={1.5} aria-hidden />
+                        )}
+                      </div>
+                      <p className="mt-3 text-sm font-semibold text-slate-950 dark:text-white">
+                        {listing.title}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {listing.condition} · {listing.location}
+                      </p>
+                      <div className="mt-3 flex items-end justify-between">
+                        <p className="font-bold text-fuchsia-700 dark:text-fuchsia-300">
+                          {formatPrice(listing.price)}
+                        </p>
+                        <Link
+                          href={`/listings/${encodeURIComponent(listing._id)}`}
+                          className="text-xs font-semibold text-fuchsia-700 hover:underline dark:text-fuchsia-300"
+                        >
+                          Details
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
 
-                <article className="translate-y-5 rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
-                  <div className="flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-violet-100 text-fuchsia-700 dark:from-slate-500/20 dark:to-violet-500/20 dark:text-fuchsia-300">
-                    <LaptopIcon className="size-12" strokeWidth={1.5} aria-hidden />
+              {featuredListings.length > 0 && (
+                <nav aria-label="Listing pages" className="mt-6 flex items-center justify-center gap-3">
+                  <span className="text-sm text-slate-600 dark:text-slate-300">
+                    Showing {featuredListings.length} of 6 featured listings
+                  </span>
+                </nav>
+              )}
+            </div>
+          </section>
+
+          <section aria-labelledby="how-it-works-heading" className="mt-8 lg:mt-12">
+            <div className="bg-white dark:bg-[#100b17] rounded-2xl p-6 shadow-sm dark:border-white/10">
+              <h2 id="how-it-works-heading" className="text-xl font-semibold tracking-tight mb-6 text-slate-950 dark:text-white">
+                How Bechedaw.com Works
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="flex items-start gap-3">
+                  <span className="size-6 text-fuchsia-500 flex-shrink-0 aria-hidden">1</span>
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Register</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Create your buyer or seller account</p>
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-slate-950 dark:text-white">
-                    MacBook Air
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Used · 1 year old</p>
-                  <div className="mt-3 flex items-end justify-between">
-                    <p className="font-bold text-fuchsia-700 dark:text-fuchsia-300">৳72,000</p>
-                    <span className="flex items-center gap-1 text-xs text-amber-500">
-                      <StarIcon className="size-3 fill-current" aria-hidden />
-                      4.8
-                    </span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="size-6 text-fuchsia-500 flex-shrink-0 aria-hidden">2</span>
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">List & Browse</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Add items with photos and descriptions, or explore marketplace finds</p>
                   </div>
-                </article>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="size-6 text-fuchsia-500 flex-shrink-0 aria-hidden">3</span>
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Buy & Pay</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Secure checkout with Stripe or SSLCommerz</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="size-6 text-fuchsia-500 flex-shrink-0 aria-hidden">4</span>
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Review & Rate</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Leave a rating and review after delivery</p>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="absolute -bottom-5 right-0 z-10 hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_16px_40px_rgba(76,29,149,0.12)] sm:flex sm:items-center sm:gap-3 dark:border-white/10 dark:bg-[#171020] dark:shadow-[0_16px_40px_rgba(217,70,239,0.12)]">
-            <span className="grid size-10 place-items-center rounded-xl bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-300">
-              <PackageCheckIcon className="size-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-xs font-semibold text-slate-950 dark:text-white">Secure pickup</p>
-              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
-                <MapPinIcon className="size-3" aria-hidden />
-                Across your community
-              </p>
+          <section aria-labelledby="why-choose-heading" className="mt-12 lg:mt-16">
+            <div className="bg-white dark:bg-[#100b17] rounded-2xl p-6 shadow-sm dark:border-white/10">
+              <h2 id="why-choose-heading" className="text-xl font-semibold tracking-tight mb-6 text-slate-950 dark:text-white">
+                Why Choose Bechedaw.com
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-fuchsia-50/50 dark:bg-fuchsia-500/10">
+                  <ShieldCheckIcon className="size-5 text-fuchsia-400" aria-hidden />
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Verified Sellers</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">All sellers go through verification</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-fuchsia-50/50 dark:bg-fuchsia-500/10">
+                  <PackageCheckIcon className="size-5 text-fuchsia-400" aria-hidden />
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Moderated Listings</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Every listing is reviewed before going live</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-fuchsia-50/50 dark:bg-fuchsia-500/10">
+                  <SparklesIcon className="size-5 text-fuchsia-400" aria-hidden />
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Secure Payments</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Stripe and SSLCommerz protected transactions</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-fuchsia-50/50 dark:bg-fuchsia-500/10">
+                  <StarIcon className="size-5 text-fuchsia-400" aria-hidden />
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">Community Reviews</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Build seller trust through ratings</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-fuchsia-50/50 dark:bg-fuchsia-500/10">
+                  <SmartphoneIcon className="size-5 text-fuchsia-400" aria-hidden />
+                  <div>
+                    <p className="font-medium text-slate-950 dark:text-white">AI Assistant</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs">Bechedaw Assistant for product recommendations</p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
+    </>
   )
 }
