@@ -13,6 +13,7 @@ import {
 
 import { buttonVariants } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { NavbarNotifications } from "@/components/navbar-notifications"
 import { signOut, useSession } from "@/lib/auth-client"
 import { getDashboardPath } from "@/lib/dashboard-navigation"
 import { cn } from "@/lib/utils"
@@ -143,7 +144,9 @@ export function SiteNavbar() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 xl:hidden">
+          {user && !isPending && <NavbarNotifications key={user.id} />}
+
+          <div className="ml-2 flex items-center gap-2 xl:hidden">
             <ThemeToggle />
           <button
             type="button"

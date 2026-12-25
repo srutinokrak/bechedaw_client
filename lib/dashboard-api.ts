@@ -111,6 +111,34 @@ export type BuyerAnalytics = {
   recentReviews: DashboardReview[]
 }
 
+export type Notification = {
+  _id: string
+  type: NotificationType
+  title: string
+  message: string
+  isRead: boolean
+  createdAt: string
+  relatedId?: string
+  relatedType?: string
+}
+
+export type NotificationType = 
+  | "seller_application_approved"
+  | "seller_application_rejected"
+  | "order_placed"
+  | "payment_completed"
+  | "payment_failed"
+  | "payment_refunded"
+  | "listing_approved"
+  | "listing_rejected"
+  | "order_shipped"
+  | "order_delivered"
+
+export interface NotificationPreferences {
+  emailNotifications: boolean
+  pushNotifications: boolean
+}
+
 export type SellerAnalytics = {
   listings: { active: number; pending: number; sold: number; total: number }
   totalOrders: number
@@ -442,6 +470,22 @@ export async function refundOrder(id: string) {
 
 export async function getAdminReviews() {
   return dashboardRequest<{ reviews: DashboardReview[] }>("/reviews/admin")
+}
+
+export async function getUserNotifications() {
+  return dashboardRequest<{ notifications: Notification[]; unreadCount: number }>("/notifications")
+}
+
+export async function markNotificationRead(id: string) {
+  return dashboardRequest<{ message: string }>(`/notifications/${encodeURIComponent(id)}/read`, {
+    method: "PATCH",
+  })
+}
+
+export async function markAllNotificationsRead() {
+  return dashboardRequest<{ message: string }>("/notifications/read-all", {
+    method: "PATCH",
+  })
 }
 
 export async function deleteAdminReview(id: string) {

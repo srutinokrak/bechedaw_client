@@ -13,6 +13,9 @@ import {
   getMyPayments,
   getOrder,
   getSellerApplication,
+  getUserNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
   markOrderDelivered,
   submitReview,
   updateDashboardUser,
@@ -20,6 +23,7 @@ import {
   type DashboardPayment,
   type DashboardReview,
   type DashboardUser,
+  type Notification,
   type SellerApplication,
 } from "@/lib/dashboard-api"
 import {
@@ -428,6 +432,7 @@ export function BecomeSellerPage() {
   const router = useRouter()
   const [user, setUser] = useState<DashboardUser | null>(null)
   const [application, setApplication] = useState<SellerApplication | null>(null)
+  const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -439,11 +444,12 @@ export function BecomeSellerPage() {
       .then(() => {
         setLoading(true)
         setError(null)
-        return Promise.all([getDashboardUser(), getSellerApplication()])
+        return Promise.all([getDashboardUser(), getSellerApplication(), getUserNotifications()])
       })
-      .then(([{ user: currentUser }, { application: currentApplication }]) => {
+      .then(([{ user: currentUser }, { application: currentApplication }, { notifications: currentNotifications }]) => {
         setUser(currentUser)
         setApplication(currentApplication)
+        setNotifications(currentNotifications)
         if (currentUser.role === "seller" && currentUser.sellerStatus === "approved") {
           router.replace("/dashboard/seller")
         }
@@ -475,6 +481,24 @@ export function BecomeSellerPage() {
     }
   }
 
+  async function handleMarkRead(id: string) {
+    try {
+      await markNotificationRead(id)
+      setNotifications((current) => current.map((item) => item._id === id ? { ...item, isRead: true } : item))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not mark notification as read.")
+    }
+  }
+
+  async function handleMarkAllRead() {
+    try {
+      await markAllNotificationsRead()
+      setNotifications((current) => current.map((item) => ({ ...item, isRead: true })))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not mark all notifications as read.")
+    }
+  }
+
   return (
     <>
       <DashboardHeading eyebrow="Seller application" title="Become a seller" description="Apply to sell on Bechedaw. An administrator must review your application before you can create listings." />
@@ -482,6 +506,33 @@ export function BecomeSellerPage() {
       {!loading && error && !user && <DashboardError message={error} onRetry={() => setRevision((value) => value + 1)} />}
       {!loading && user && (
         <div className="max-w-3xl space-y-5">
+          {notifications.length > 0 && (
+            <DashboardPanel title="Notifications">
+              {notifications.map((notification) => (
+                <div key={notification._id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 mb-3 dark:border-white/10 dark:bg-white/5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{notification.title}</p>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-5">{notification.message}</p>
+                      <p className="mt-2 text-[10px] text-slate-400">{new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
+                    </div>
+                    {!notification.isRead && <button
+                      type="button"
+                      onClick={() => handleMarkRead(notification._id)}
+                      className="text-xs font-medium text-violet-700 underline underline-offset-4 dark:text-violet-300 hover:text-violet-900 dark:hover:text-violet-200"
+                    >
+                      Mark read
+                    </button>}
+                  </div>
+                </div>
+              ))}
+              {notifications.some((notification) => !notification.isRead) && (
+                <button type="button" onClick={handleMarkAllRead} className="w-fit text-xs font-medium text-violet-700 underline underline-offset-4 dark:text-violet-300 hover:text-violet-900 dark:hover:text-violet-200">
+                  Mark all read
+                </button>
+              )}
+            </DashboardPanel>
+          )}
           {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-400/10 dark:text-red-200">{error}</p>}
           {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-200">{message}</p>}
           {user.role === "seller" ? (
