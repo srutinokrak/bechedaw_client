@@ -3,12 +3,13 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react"
+import { ArrowRight, Pencil, Plus, Star, Trash2 } from "lucide-react"
 import { getCategories, type Category } from "@/lib/marketplace-api"
 import {
   deleteSellerListing,
   getMyPayments,
   getSellerListings,
+  getSellerReviews,
   getSellerSales,
   markOrderShipped,
   markSaleDelivered,
@@ -16,6 +17,7 @@ import {
   type DashboardListing,
   type DashboardOrder,
   type DashboardPayment,
+  type DashboardReview,
 } from "@/lib/dashboard-api"
 import {
   DashboardEmpty,
@@ -31,6 +33,53 @@ function formatDate(value: string | undefined) {
   if (!value) return "—"
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date)
+}
+
+export function SellerReviewsPage({ sellerId }: { sellerId: string }) {
+  const [reviews, setReviews] = useState<DashboardReview[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    let active = true
+    Promise.resolve().then(() => {
+      if (!active) return
+      setLoading(true)
+      setError(null)
+      return getSellerReviews(sellerId).then(({ reviews: result }) => {
+        if (active) setReviews(result)
+      })
+    }).catch((cause: unknown) => {
+      if (active) setError(cause instanceof Error ? cause.message : "Could not load seller reviews.")
+    }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [sellerId, revision])
+
+  return (
+    <>
+      <DashboardHeading eyebrow="Seller workspace" title="Seller reviews" description="Ratings and comments from buyers of your listings." />
+      {loading && <DashboardLoading label="Loading seller reviews" />}
+      {!loading && error && <DashboardError message={error} onRetry={() => setRevision((value) => value + 1)} />}
+      {!loading && !error && reviews.length === 0 && <DashboardEmpty title="No reviews yet" description="Buyer reviews will appear here after delivered orders are reviewed." />}
+      {!loading && !error && reviews.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {reviews.map((review) => (
+            <article key={review._id} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#100c16]">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <Link href={`/listings/${encodeURIComponent(review.listingId)}`} className="break-all font-semibold text-violet-700 hover:underline dark:text-violet-300">{review.listing?.title ?? `Listing ${review.listingId}`}</Link>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{formatDate(review.createdAt)}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-400/10 dark:text-amber-200"><Star className="size-3 fill-current" />{review.rating}/5</span>
+              </div>
+              <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{review.comment}</p>
+              <p className="mt-4 break-all text-xs text-slate-400">Order {review.orderId}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </>
+  )
 }
 
 export function SellerListingsPage() {

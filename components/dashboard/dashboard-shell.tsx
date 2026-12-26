@@ -35,6 +35,7 @@ const navigation: Record<DashboardRole, NavItem[]> = {
     { href: "/dashboard/seller/listings", label: "My listings", icon: Package },
     { href: "/dashboard/seller/listings/create", label: "Create listing", icon: Boxes },
     { href: "/dashboard/seller/sales", label: "Sales", icon: ClipboardList },
+    { href: "/dashboard/seller/reviews", label: "Seller reviews", icon: MessageSquareText },
     { href: "/dashboard/seller/purchases", label: "My purchases", icon: ShoppingBag },
     { href: "/dashboard/seller/profile", label: "Business profile", icon: Users },
   ],

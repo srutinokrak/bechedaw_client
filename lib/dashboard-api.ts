@@ -329,6 +329,10 @@ export async function getBuyerReviews() {
   return dashboardRequest<{ reviews: DashboardReview[] }>("/reviews/mine")
 }
 
+export async function getSellerReviews(sellerId: string) {
+  return dashboardRequest<{ reviews: DashboardReview[] }>(`/reviews/seller/${encodeURIComponent(sellerId)}`)
+}
+
 export async function submitReview(input: { orderId: string; rating: number; comment: string }) {
   return dashboardRequest<{ review: DashboardReview }>("/reviews", {
     method: "POST",
