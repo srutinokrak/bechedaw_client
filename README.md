@@ -60,8 +60,8 @@ Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Lucide React, Motion, Bette
 
 | Role | Test email | Password |
 | --- | --- | --- |
-| Admin | To be provided | Provided separately |
-| Buyer | To be provided | Provided separately |
-| Seller | To be provided | Provided separately |
+| Admin | admincontrol@gmail.com | Provided separately |
+| Buyer | buyer2@gmail.com | Provided separately |
+| Seller | seller2@gmail.com | Provided separately |
 
 Share dedicated test credentials through the assignment submission channel.
