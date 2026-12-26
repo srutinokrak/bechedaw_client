@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeedbackState } from "@/components/feedback-toasts"
+
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import {
@@ -45,7 +47,7 @@ function useRevisionLoader<T>(
 ) {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
   const load = useCallback(() => {
     Promise.resolve()
@@ -57,7 +59,7 @@ function useRevisionLoader<T>(
       .then(setData)
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : fallback))
       .finally(() => setLoading(false))
-  }, [fallback, loadData])
+  }, [fallback, loadData, setError])
   useEffect(() => load(), [load, revision])
   return { data, loading, error, reload: () => setRevision((value) => value + 1), load }
 }
@@ -100,8 +102,8 @@ export function AdminUsersPage() {
   const [search, setSearch] = useState("")
   const [role, setRole] = useState("")
   const [sellerStatus, setSellerStatus] = useState("")
-  const [notice, setNotice] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [notice, setNotice] = useFeedbackState("success")
+  const [actionError, setActionError] = useFeedbackState("error")
   const loadUsers = useCallback(async () => {
     const query = new URLSearchParams()
     if (search.trim()) query.set("search", search.trim())
@@ -187,8 +189,8 @@ export function AdminUsersPage() {
 
 export function AdminSellersPage() {
   const [filter, setFilter] = useState("")
-  const [notice, setNotice] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [notice, setNotice] = useFeedbackState("success")
+  const [actionError, setActionError] = useFeedbackState("error")
   const loadApplications = useCallback(async () => (await getSellerApplications(filter || undefined)).applications, [filter])
   const loadSellers = useCallback(async () => {
     const query = new URLSearchParams({ role: "seller" })
@@ -263,8 +265,8 @@ export function AdminListingsPage({ initialSellerId = "" }: { initialSellerId?: 
   const [status, setStatus] = useState("")
   const [categoryId, setCategoryId] = useState("")
   const [sellerId, setSellerId] = useState(initialSellerId)
-  const [notice, setNotice] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [notice, setNotice] = useFeedbackState("success")
+  const [actionError, setActionError] = useFeedbackState("error")
   const loadListings = useCallback(async () => {
     const query = new URLSearchParams()
     if (search.trim()) query.set("search", search.trim())
@@ -274,7 +276,7 @@ export function AdminListingsPage({ initialSellerId = "" }: { initialSellerId?: 
     return (await getAdminListings(query)).listings
   }, [categoryId, search, sellerId, status])
   const state = useRevisionLoader(loadListings, "Could not load listings.")
-  useEffect(() => { getAdminCategories().then(({ categories: result }) => setCategories(result)).catch((cause: unknown) => setActionError(cause instanceof Error ? cause.message : "Could not load categories.")) }, [])
+  useEffect(() => { getAdminCategories().then(({ categories: result }) => setCategories(result)).catch((cause: unknown) => setActionError(cause instanceof Error ? cause.message : "Could not load categories.")) }, [setActionError])
 
   async function moderate(listing: DashboardListing, action: "approve" | "reject") {
     if (!window.confirm(`${action === "approve" ? "Approve" : "Reject"} "${listing.title}"?`)) return
@@ -336,7 +338,7 @@ export function AdminCategoriesPage() {
   const loadCategories = useCallback(async () => (await getAdminCategories()).categories, [])
   const state = useRevisionLoader(loadCategories, "Could not load categories.")
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [saving, setSaving] = useState(false)
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -412,7 +414,7 @@ export function AdminOrdersPage({
   const [search, setSearch] = useState("")
   const [buyerId, setBuyerId] = useState(initialBuyerId)
   const [sellerId, setSellerId] = useState(initialSellerId)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionError, setActionError] = useFeedbackState("error")
   const loadOrders = useCallback(async () => {
     const query = new URLSearchParams()
     if (status) query.set("status", status)
@@ -483,7 +485,7 @@ export function AdminTransactionsPage() {
 export function AdminReviewsPage() {
   const loadReviews = useCallback(async () => (await getAdminReviews()).reviews, [])
   const state = useRevisionLoader(loadReviews, "Could not load reviews.")
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionError, setActionError] = useFeedbackState("error")
   async function remove(review: DashboardReview) {
     if (!window.confirm("Remove this review? This action cannot be undone.")) return
     try {

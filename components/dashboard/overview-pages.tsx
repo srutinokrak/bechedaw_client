@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeedbackState } from "@/components/feedback-toasts"
+
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import {
@@ -42,7 +44,7 @@ function monthLabel(value: string) {
 export function BuyerOverviewPage() {
   const [analytics, setAnalytics] = useState<BuyerAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -55,7 +57,7 @@ export function BuyerOverviewPage() {
       .then(({ analytics: result }) => setAnalytics(result))
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load buyer statistics."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
 
   useEffect(() => load(), [load, revision])
 
@@ -153,7 +155,7 @@ export function BuyerOverviewPage() {
 export function SellerOverviewPage() {
   const [analytics, setAnalytics] = useState<SellerAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -166,7 +168,7 @@ export function SellerOverviewPage() {
       .then(({ analytics: result }) => setAnalytics(result))
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load seller statistics."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
 
   useEffect(() => load(), [load, revision])
 
@@ -240,7 +242,7 @@ export function SellerOverviewPage() {
 export function AdminOverviewPage() {
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -253,7 +255,7 @@ export function AdminOverviewPage() {
       .then(({ analytics: result }) => setAnalytics(result))
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load platform statistics."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
 
   useEffect(() => load(), [load, revision])
 

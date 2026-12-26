@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeedbackState } from "@/components/feedback-toasts"
+
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -46,8 +48,8 @@ export function BuyerOrdersPage({ basePath = "/dashboard/user/orders" }: { baseP
   const [orders, setOrders] = useState<DashboardOrder[]>([])
   const [payments, setPayments] = useState<DashboardPayment[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
+  const [message, setMessage] = useFeedbackState("success")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -63,7 +65,7 @@ export function BuyerOrdersPage({ basePath = "/dashboard/user/orders" }: { baseP
       })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load orders."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
   useEffect(() => load(), [load, revision])
 
   useEffect(() => {
@@ -185,12 +187,12 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
   const [order, setOrder] = useState<DashboardOrder | null>(null)
   const [reviewed, setReviewed] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
   const [rating, setRating] = useState("5")
   const [comment, setComment] = useState("")
   const [submitting, setSubmitting] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useFeedbackState("success")
 
   const load = useCallback(() => {
     Promise.resolve()
@@ -205,7 +207,7 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
       })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load this order."))
       .finally(() => setLoading(false))
-  }, [orderId])
+  }, [orderId, setError])
   useEffect(() => load(), [load, revision])
 
   async function handleSubmitReview(event: React.FormEvent<HTMLFormElement>) {
@@ -366,7 +368,7 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
 export function BuyerReviewsPage() {
   const [reviews, setReviews] = useState<DashboardReview[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
   const load = useCallback(() => {
     Promise.resolve()
@@ -378,7 +380,7 @@ export function BuyerReviewsPage() {
       .then(({ reviews: result }) => setReviews(result))
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load your reviews."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
   useEffect(() => load(), [load, revision])
   return (
     <>
@@ -411,8 +413,8 @@ export function BuyerProfilePage({ seller = false }: { seller?: boolean }) {
   const [user, setUser] = useState<DashboardUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
+  const [message, setMessage] = useFeedbackState("success")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -425,7 +427,7 @@ export function BuyerProfilePage({ seller = false }: { seller?: boolean }) {
       .then(({ user: result }) => setUser(result))
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load your profile."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
   useEffect(() => load(), [load, revision])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -500,8 +502,8 @@ export function BecomeSellerPage() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
+  const [message, setMessage] = useFeedbackState("success")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -521,7 +523,7 @@ export function BecomeSellerPage() {
       })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load seller application status."))
       .finally(() => setLoading(false))
-  }, [router])
+  }, [router, setError])
   useEffect(() => load(), [load, revision])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

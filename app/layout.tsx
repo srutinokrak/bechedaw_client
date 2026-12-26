@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { SiteNavbar } from "@/components/site-navbar";
 import { SiteFooter } from "@/components/site-footer";
 import Chatbot from "@/components/chatbot";
+import { FeedbackToasts } from "@/components/feedback-toasts";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 
@@ -28,6 +29,7 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
+         <FeedbackToasts />
          <SiteNavbar/>
           <div className="min-h-[calc(100vh-18rem)]">{children}
                     <Chatbot />

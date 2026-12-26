@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeedbackState } from "@/components/feedback-toasts"
+
 import { useState } from "react"
 import Link from "next/link"
 import {
@@ -76,7 +78,7 @@ export function AuthForm({
   ) => Promise<void | { error?: { message?: string | null } }>
 }) {
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [showPassword, setShowPassword] = useState(false)
   const isSignUp = mode === "signup"
 

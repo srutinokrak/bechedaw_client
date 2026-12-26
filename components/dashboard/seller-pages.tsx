@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeedbackState } from "@/components/feedback-toasts"
+
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -38,7 +40,7 @@ function formatDate(value: string | undefined) {
 export function SellerReviewsPage({ sellerId }: { sellerId: string }) {
   const [reviews, setReviews] = useState<DashboardReview[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     let active = true
@@ -53,7 +55,7 @@ export function SellerReviewsPage({ sellerId }: { sellerId: string }) {
       if (active) setError(cause instanceof Error ? cause.message : "Could not load seller reviews.")
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [sellerId, revision])
+  }, [sellerId, revision, setError])
 
   return (
     <>
@@ -87,8 +89,8 @@ export function SellerListingsPage() {
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState("")
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
+  const [message, setMessage] = useFeedbackState("success")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -101,7 +103,7 @@ export function SellerListingsPage() {
       .then(({ listings: result }) => setListings(result))
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load your listings."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
   useEffect(() => load(), [load, revision])
 
   const visibleListings = useMemo(() => listings.filter((listing) => {
@@ -184,7 +186,7 @@ export function ListingEditorPage({ listingId }: { listingId?: string }) {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(Boolean(listingId))
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
 
   const load = useCallback(() => {
     Promise.resolve()
@@ -209,7 +211,7 @@ export function ListingEditorPage({ listingId }: { listingId?: string }) {
       })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load the listing form."))
       .finally(() => setLoading(false))
-  }, [listingId])
+  }, [listingId, setError])
   useEffect(() => load(), [load])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -308,7 +310,7 @@ export function SellerSalesPage() {
   const [orders, setOrders] = useState<DashboardOrder[]>([])
   const [payments, setPayments] = useState<DashboardPayment[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useFeedbackState("error")
   const [revision, setRevision] = useState(0)
 
   const load = useCallback(() => {
@@ -324,7 +326,7 @@ export function SellerSalesPage() {
       })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load seller sales."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [setError])
   useEffect(() => load(), [load, revision])
 
   async function updateOrder(order: DashboardOrder, action: "ship" | "deliver") {
