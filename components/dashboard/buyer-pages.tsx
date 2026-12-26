@@ -66,6 +66,35 @@ export function BuyerOrdersPage({ basePath = "/dashboard/user/orders" }: { baseP
   }, [])
   useEffect(() => load(), [load, revision])
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("payment") !== "success") return
+    let active = true
+    let attempts = 0
+    const timer = window.setInterval(async () => {
+      if (++attempts > 6) {
+        window.clearInterval(timer)
+        return
+      }
+      try {
+        const [{ orders: current }, { payments: history }] = await Promise.all([
+          getBuyerOrders(), getMyPayments(),
+        ])
+        if (!active) return
+        setOrders(current)
+        setPayments(history.filter((payment) => current.some((order) => order._id === payment.orderId)))
+        if (!current.some((order) => order.paymentStatus === "unpaid" && order.status === "pending")) {
+          window.clearInterval(timer)
+        }
+      } catch {
+        // The normal dashboard request reports errors; a later poll can retry.
+      }
+    }, 5000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [])
+
   async function handleCancel(order: DashboardOrder) {
     if (!window.confirm("Cancel this unpaid order?")) return
     try {
