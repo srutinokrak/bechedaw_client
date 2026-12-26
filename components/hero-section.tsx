@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { motion, MotionConfig } from "motion/react"
 import {
   ArrowRightIcon,
   PackageCheckIcon,
@@ -11,6 +12,7 @@ import {
   SmartphoneIcon,
   SparklesIcon,
   StarIcon,
+  TagsIcon,
 } from "lucide-react"
 import {
   getCategories,
@@ -291,7 +293,7 @@ export function HeroSection() {
                   <span className="size-6 text-fuchsia-500 flex-shrink-0 aria-hidden">3</span>
                   <div>
                     <p className="font-medium text-slate-950 dark:text-white">Buy & Pay</p>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs">Secure checkout with Stripe or SSLCommerz</p>
+                      <p className="text-slate-500 dark:text-slate-400 text-xs">Complete checkout through Stripe</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -304,6 +306,31 @@ export function HeroSection() {
               </div>
             </div>
           </section>
+
+          <MotionConfig reducedMotion="user">
+          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} aria-labelledby="popular-categories-heading" className="mt-12 lg:mt-16">
+            <h2 id="popular-categories-heading" className="mb-5 text-xl font-semibold tracking-tight">Browse Categories</h2>
+            {loading ? (
+              <div role="status" className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+                {Array.from({ length: 5 }, (_, index) => <div key={index} className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" />)}
+                <span className="sr-only">Loading categories</span>
+              </div>
+            ) : categories.length > 0 ? (
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+                {categories.map((category) => (
+                  <Link key={category._id} href={`/listings?categoryId=${encodeURIComponent(category._id)}`}
+                    className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-transform hover:-translate-y-1 dark:border-white/10 dark:bg-[#100b17]">
+                    <div className="relative grid h-24 place-items-center bg-fuchsia-50 dark:bg-fuchsia-400/10">
+                      {category.image ? <Image src={category.image} alt="" fill unoptimized className="object-cover" /> :
+                        <TagsIcon className="size-8 text-fuchsia-600 dark:text-fuchsia-300" aria-hidden />}
+                    </div>
+                    <p className="px-3 py-3 text-sm font-semibold">{category.name}</p>
+                  </Link>
+                ))}
+              </div>
+            ) : <p className="text-sm text-slate-500">{error ? "Categories are temporarily unavailable." : "No categories available yet."}</p>}
+          </motion.section>
+          </MotionConfig>
 
           <section aria-labelledby="why-choose-heading" className="mt-12 lg:mt-16">
             <div className="bg-white dark:bg-[#100b17] rounded-2xl p-6 shadow-sm dark:border-white/10">
@@ -348,6 +375,15 @@ export function HeroSection() {
                 </div>
               </div>
             </div>
+          </section>
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-fuchsia-50 p-6 dark:bg-fuchsia-400/10">
+            <div>
+              <h2 className="text-xl font-semibold">Ready to sell?</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Create an account and apply to sell on Bechedaw.</p>
+            </div>
+            <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-700 px-5 py-3 text-sm font-semibold text-white hover:bg-fuchsia-600">
+              Start Selling <ArrowRightIcon className="size-4" aria-hidden />
+            </Link>
           </section>
         </div>
       </div>
