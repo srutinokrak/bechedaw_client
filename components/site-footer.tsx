@@ -17,7 +17,6 @@ const quickLinks = [
 const supportLinks = [
   { href: "/contact", label: "Contact" },
   { href: "/terms", label: "Terms & Conditions" },
-  { href: "/privacy", label: "Privacy Policy" },
   { href: "/help", label: "Help Center" },
 ]
 
