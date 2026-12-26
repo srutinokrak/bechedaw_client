@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { Mail } from "lucide-react"
 
 export default function NewsletterPage() {
@@ -44,10 +43,12 @@ export default function NewsletterPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                disabled
+                className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white opacity-60"
               >
                 Subscribe
               </button>
+              <p className="text-sm text-slate-500">Newsletter signup is a preview and is not active yet.</p>
             </form>
           </div>
         </section>

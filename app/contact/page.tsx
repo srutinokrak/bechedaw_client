@@ -1,7 +1,19 @@
-import Link from "next/link"
+"use client"
+
+import { useState, type FormEvent } from "react"
 import { Mail } from "lucide-react"
 
 export default function ContactPage() {
+  const [notice, setNotice] = useState("")
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const subject = String(data.get("subject") ?? "general")
+    const body = `Name: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`
+    window.location.href = `mailto:info@bechedaw.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    setNotice("Your email app should open with the message. Review and send it there.")
+  }
   return (
     <main className="min-h-[60vh] bg-[#faf8ff] px-4 py-12 text-slate-950 dark:bg-[#090710] dark:text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -19,14 +31,14 @@ export default function ContactPage() {
               Get in Touch
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
-              Have questions? Reach out to us and we'll get back to you soon.
+              Have questions? Reach out to us and we&apos;ll get back to you soon.
             </p>
           </div>
         </div>
 
         <section className="mt-10 px-4">
           <div className="max-w-2xl mx-auto">
-            <form className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-2">
                   Name
@@ -91,6 +103,7 @@ export default function ContactPage() {
               >
                 Send Message
               </button>
+              {notice && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">{notice}</p>}
             </form>
           </div>
         </section>
@@ -104,12 +117,6 @@ export default function ContactPage() {
             <p className="text-slate-500 dark:text-slate-400">
               Dhaka, Bangladesh
             </p>
-            <div className="mt-4 flex items-center gap-3">
-              <div className="size-5 text-fuchsia-500" aria-hidden="true" />
-              <a href="tel:+8801XXXXXXXXX" className="text-slate-600 dark:text-slate-400">
-                +880 1XXXX XXXXX
-              </a>
-            </div>
             <div className="mt-3 flex items-center gap-3">
               <div className="size-5 text-fuchsia-500" aria-hidden="true" />
               <a href="mailto:info@bechedaw.com" className="text-slate-600 dark:text-slate-400">

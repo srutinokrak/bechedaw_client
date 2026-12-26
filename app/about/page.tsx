@@ -1,5 +1,4 @@
-import Link from "next/link"
-import { SearchIcon, SparklesIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 
 export default function AboutPage() {
   return (
