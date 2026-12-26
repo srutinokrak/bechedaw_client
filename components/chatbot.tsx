@@ -80,13 +80,13 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
   return (
     <>
       {isOpen && (
-        <section className="fixed bottom-20 right-4 z-50 flex h-[min(520px,75vh)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-white shadow-xl">
-          <div className="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
+        <section aria-label="Bechedaw Assistant" className="fixed bottom-20 right-4 z-50 flex h-[min(520px,75vh)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-violet-200 bg-white text-slate-900 shadow-xl dark:border-violet-400/25 dark:bg-[#100b17] dark:text-slate-100">
+          <div className="flex items-center justify-between bg-gradient-to-r from-violet-800 to-fuchsia-700 px-4 py-3 text-white">
             <div>
               <h3 className="font-semibold">Bechedaw Assistant</h3>
-              <p className="text-xs text-slate-300">Ask us anything</p>
+              <p className="text-xs text-violet-100">Ask us anything</p>
             </div>
-            <button type="button" onClick={() => setIsOpen(false)}>
+            <button type="button" aria-label="Close chat" onClick={() => setIsOpen(false)} className="rounded-md px-2 py-1 hover:bg-white/15">
               ✕
             </button>
           </div>
@@ -97,42 +97,43 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
               <div
                 className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
                   message.role === "user"
-                    ? "ml-auto bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-800"
+                    ? "ml-auto bg-violet-700 text-white dark:bg-violet-700"
+                    : "bg-violet-50 text-slate-800 dark:bg-[#282035] dark:text-slate-100"
                 }`}
               >
                 {message.content}
               </div>
               {message.recommendations?.map((item) => (
-                <Link key={item._id} href={`/listings/${encodeURIComponent(item._id)}`} className="mt-2 block rounded-xl border border-slate-200 p-3 text-sm text-slate-800 hover:bg-slate-50">
+                <Link key={item._id} href={`/listings/${encodeURIComponent(item._id)}`} className="mt-2 block rounded-xl border border-violet-200 p-3 text-sm text-slate-800 hover:bg-violet-50 dark:border-violet-400/25 dark:text-slate-100 dark:hover:bg-white/5">
                   <span className="block font-semibold">{item.title}</span>
-                  {item.categoryName && <span className="block text-xs text-slate-500">{item.categoryName}</span>}
+                  {item.categoryName && <span className="block text-xs text-slate-600 dark:text-slate-300">{item.categoryName}</span>}
                   <span>৳{item.price.toLocaleString()} · {item.condition} · {item.location}</span>
-                  <span className="mt-1 block text-blue-700">View listing</span>
+                  <span className="mt-1 block text-violet-700 dark:text-violet-300">View listing</span>
                 </Link>
               ))}
               </div>
             ))}
 
             {isLoading && (
-              <p className="text-sm text-slate-500">উত্তর তৈরি হচ্ছে...</p>
+              <p role="status" className="text-sm text-slate-600 dark:text-slate-300">উত্তর তৈরি হচ্ছে...</p>
             )}
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
             <div ref={messagesEndRef} />
           </div>
 
-          <form onSubmit={handleSubmit} className="flex gap-2 border-t p-3">
+          <form onSubmit={handleSubmit} className="flex gap-2 border-t border-violet-100 p-3 dark:border-white/10">
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="আপনার প্রশ্ন লিখুন..."
-              className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Chat message"
+              className="min-w-0 flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-violet-500 dark:border-violet-400/25 dark:bg-[#1c1626] dark:text-slate-100 dark:placeholder:text-slate-400"
             />
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-medium text-white hover:bg-violet-600 disabled:opacity-50"
             >
               {isLoading ? "Sending..." : "Send"}
             </button>
@@ -143,7 +144,8 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-blue-600 px-5 py-3 font-medium text-white shadow-lg"
+        aria-expanded={isOpen}
+        className="fixed bottom-4 right-4 z-50 rounded-full bg-gradient-to-r from-violet-700 to-fuchsia-700 px-5 py-3 font-medium text-white shadow-lg hover:from-violet-600 hover:to-fuchsia-600"
       >
         {isOpen ? "Close Chat" : "Chat with us"}
       </button>
