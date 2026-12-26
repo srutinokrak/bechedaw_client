@@ -14,8 +14,8 @@ import {
 import { buttonVariants } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { NavbarNotifications } from "@/components/navbar-notifications"
+import { NavbarAccountMenu } from "@/components/navbar-account-menu"
 import { signOut, useSession } from "@/lib/auth-client"
-import { getDashboardPath } from "@/lib/dashboard-navigation"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
@@ -38,7 +38,6 @@ export function SiteNavbar() {
   const [signingOut, setSigningOut] = useState(false)
   const [authActionError, setAuthActionError] = useState<string | null>(null)
   const user = session?.user
-  const dashboardPath = getDashboardPath(user?.role)
 
   async function handleSignOut() {
     setSigningOut(true)
@@ -114,13 +113,7 @@ export function SiteNavbar() {
             {isPending ? (
               <span role="status" className="px-3 text-sm text-slate-500 dark:text-slate-400">Checking account…</span>
             ) : user ? (
-              <div className="flex items-center gap-2">
-                <span className="max-w-32 truncate text-sm font-medium text-slate-600 dark:text-slate-300">{user.name}</span>
-                {dashboardPath && <Link href={dashboardPath} className={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3")}>Dashboard</Link>}
-                <button type="button" onClick={handleSignOut} disabled={signingOut} className={cn(buttonVariants(), "h-10 rounded-xl px-4")}>
-                  {signingOut ? "Signing out…" : "Sign out"}
-                </button>
-              </div>
+              <NavbarAccountMenu user={user} signingOut={signingOut} onSignOut={handleSignOut} />
             ) : (
               <>
                 <Link
@@ -200,12 +193,7 @@ export function SiteNavbar() {
               {isPending ? (
                 <span role="status" className="col-span-2 px-2 py-2 text-sm text-slate-500 dark:text-slate-400">Checking account…</span>
               ) : user ? (
-                <>
-                  {dashboardPath && <Link href={dashboardPath} onClick={() => setMenuOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-xl")}>Dashboard</Link>}
-                  <button type="button" onClick={handleSignOut} disabled={signingOut} className={cn(buttonVariants(), "h-10 w-full rounded-xl")}>
-                    {signingOut ? "Signing out…" : "Sign out"}
-                  </button>
-                </>
+                <div className="col-span-2 flex justify-end"><NavbarAccountMenu user={user} signingOut={signingOut} onSignOut={handleSignOut} onNavigate={() => setMenuOpen(false)} /></div>
               ) : (
                 <>
                   <Link
