@@ -2,13 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
+
+type Recommendation = {
+  _id: string;
+  title: string;
+  price: number;
+  condition: string;
+  location: string;
+  categoryName: string | null;
+};
+type ChatMessage = { role: string; content: string; recommendations?: Recommendation[] };
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
       content: "হ্যালো! আমাদের website সম্পর্কে কী জানতে চান?",
@@ -53,7 +64,7 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 
       setMessages((previous) => [
         ...previous,
-        { role: "assistant", content: data.reply },
+        { role: "assistant", content: data.reply, recommendations: Array.isArray(data.recommendations) ? data.recommendations : [] },
       ]);
     } catch (err) {
       setError(
@@ -72,7 +83,7 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         <section className="fixed bottom-20 right-4 z-50 flex h-[min(520px,75vh)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-white shadow-xl">
           <div className="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
             <div>
-              <h3 className="font-semibold">Website Assistant</h3>
+              <h3 className="font-semibold">Bechedaw Assistant</h3>
               <p className="text-xs text-slate-300">Ask us anything</p>
             </div>
             <button type="button" onClick={() => setIsOpen(false)}>
@@ -82,8 +93,8 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 
           <div className="flex-1 space-y-3 overflow-y-auto p-3">
             {messages.map((message, index) => (
+              <div key={index}>
               <div
-                key={index}
                 className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
                   message.role === "user"
                     ? "ml-auto bg-blue-600 text-white"
@@ -91,6 +102,15 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
                 }`}
               >
                 {message.content}
+              </div>
+              {message.recommendations?.map((item) => (
+                <Link key={item._id} href={`/listings/${encodeURIComponent(item._id)}`} className="mt-2 block rounded-xl border border-slate-200 p-3 text-sm text-slate-800 hover:bg-slate-50">
+                  <span className="block font-semibold">{item.title}</span>
+                  {item.categoryName && <span className="block text-xs text-slate-500">{item.categoryName}</span>}
+                  <span>৳{item.price.toLocaleString()} · {item.condition} · {item.location}</span>
+                  <span className="mt-1 block text-blue-700">View listing</span>
+                </Link>
+              ))}
               </div>
             ))}
 

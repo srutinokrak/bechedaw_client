@@ -34,6 +34,7 @@ export function HeroSection() {
           getListings(
             new URLSearchParams({
               limit: "6",
+              featured: "true",
               sortBy: "createdAt",
               sortOrder: "desc",
             }),
@@ -183,7 +184,7 @@ export function HeroSection() {
                   </h2>
                 </div>
                 <span className="rounded-full bg-fuchsia-50 px-3 py-1 text-xs font-semibold text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-200">
-                  Dhaka
+                  Featured
                 </span>
               </div>
 
@@ -214,7 +215,7 @@ export function HeroSection() {
               ) : (
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {featuredListings.map((listing) => (
-                    <article key={listing._id} className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
+                    <article key={listing._id} className="flex flex-col rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
                       <div className="relative flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-100 to-violet-100 text-fuchsia-700 dark:from-fuchsia-500/20 dark:to-violet-500/20 dark:text-fuchsia-300">
                         {listing.images[0] ? (
                           <Image
@@ -232,10 +233,15 @@ export function HeroSection() {
                       <p className="mt-3 text-sm font-semibold text-slate-950 dark:text-white">
                         {listing.title}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {listing.condition} · {listing.location}
+                      {listing.description && <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{listing.description}</p>}
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                        {categories.find((category) => category._id === listing.categoryId)?.name ?? "Category unavailable"}
                       </p>
-                      <div className="mt-3 flex items-end justify-between">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="rounded-full bg-fuchsia-100 px-2 py-1 font-medium text-fuchsia-800 dark:bg-fuchsia-400/15 dark:text-fuchsia-200">{listing.condition}</span>
+                        <span>{listing.location || "Location unavailable"}</span>
+                      </div>
+                      <div className="mt-auto flex items-end justify-between gap-2 pt-3">
                         <p className="font-bold text-fuchsia-700 dark:text-fuchsia-300">
                           {formatPrice(listing.price)}
                         </p>
@@ -243,7 +249,7 @@ export function HeroSection() {
                           href={`/listings/${encodeURIComponent(listing._id)}`}
                           className="text-xs font-semibold text-fuchsia-700 hover:underline dark:text-fuchsia-300"
                         >
-                          Details
+                          View Details
                         </Link>
                       </div>
                     </article>
