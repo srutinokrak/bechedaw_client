@@ -2,6 +2,10 @@
 
 The Next.js frontend for Bechedaw, a community marketplace for pre-owned goods.
 
+Live site https://bechedaw-client-blush.vercel.app
+
+Repository https://github.com/srutinokrak/bechedaw_client.git
+
 ## Features
 
 - Browse featured listings and categories, search and filter listings, and open listing details.
@@ -51,3 +55,13 @@ Use this directory as the Vercel project root. Set `BETTER_AUTH_URL` to the fron
 ## Main packages
 
 Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Lucide React, Motion, BetterAuth, the BetterAuth MongoDB adapter, and MongoDB.
+
+## Test accounts
+
+| Role | Test email | Password |
+| --- | --- | --- |
+| Admin | To be provided | Provided separately |
+| Buyer | To be provided | Provided separately |
+| Seller | To be provided | Provided separately |
+
+Share dedicated test credentials through the assignment submission channel.
