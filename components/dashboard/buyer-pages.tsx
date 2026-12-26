@@ -183,6 +183,7 @@ export function BuyerOrdersPage({ basePath = "/dashboard/user/orders" }: { baseP
 
 export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orders" }: { orderId: string; basePath?: string }) {
   const [order, setOrder] = useState<DashboardOrder | null>(null)
+  const [reviewed, setReviewed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -196,9 +197,12 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
       .then(() => {
         setLoading(true)
         setError(null)
-        return getOrder(orderId)
+        return Promise.all([getOrder(orderId), getBuyerReviews()])
       })
-      .then(({ order: result }) => setOrder(result))
+      .then(([{ order: result }, { reviews }]) => {
+        setOrder(result)
+        setReviewed(reviews.some((review) => review.orderId === orderId))
+      })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not load this order."))
       .finally(() => setLoading(false))
   }, [orderId])
@@ -212,6 +216,7 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
     setMessage(null)
     try {
       await submitReview({ orderId: order._id, rating: Number(rating), comment: comment.trim() })
+      setReviewed(true)
       setMessage("Your review was submitted.")
       setComment("")
       setRevision((value) => value + 1)
@@ -233,6 +238,26 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
     }
   }
 
+  function downloadReceipt() {
+    if (!order || order.paymentStatus !== "paid") return
+    const receipt = [
+      "Bechedaw.com — Order receipt",
+      `Order: ${order._id}`,
+      `Date: ${formatDate(order.createdAt)}`,
+      `Listing: ${order.listing?.title ?? order.listingId}`,
+      `Seller: ${order.seller?.businessName || order.seller?.name || order.sellerId}`,
+      `Amount: ${formatDashboardPrice(order.amount)}`,
+      "Payment status: Paid",
+      `Order status: ${order.status}`,
+    ].join("\n")
+    const url = URL.createObjectURL(new Blob([receipt], { type: "text/plain;charset=utf-8" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `bechedaw-receipt-${order._id}.txt`
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   return (
     <>
       <DashboardHeading eyebrow="Order details" title={order?.listing?.title ?? "Order"} description="Check the payment, delivery timeline, and review options for this order." action={<Link href={basePath} className="text-sm font-semibold text-violet-700 dark:text-violet-300">Back to orders</Link>} />
@@ -248,6 +273,8 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-white/5">
                   <p className="text-xs text-slate-500 dark:text-slate-400">Listing</p>
                   <p className="mt-1 font-semibold">{order.listing?.title ?? "Listing details unavailable"}</p>
+                  {order.listing?.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{order.listing.description}</p>}
+                  {order.listing?.condition && <p className="mt-1 text-xs text-slate-500">{order.listing.condition}</p>}
                   <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{formatDashboardPrice(order.amount)}</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-white/5">
@@ -270,7 +297,13 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
                   <button type="button" onClick={handleDelivered} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600"><PackageCheck className="size-4" />Mark as delivered</button>
                 )}
                 {order.paymentStatus === "paid" && (
+                  <button type="button" onClick={downloadReceipt} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-white/10">Download receipt</button>
+                )}
+                {order.paymentStatus === "paid" && (
                   <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5"><Printer className="size-4" />Print / save receipt</button>
+                )}
+                {order.status === "delivered" && order.paymentStatus === "paid" && !reviewed && (
+                  <a href="#leave-review" className="rounded-xl bg-violet-800 px-4 py-2.5 text-sm font-semibold text-white">Leave a review</a>
                 )}
               </div>
             </DashboardPanel>
@@ -306,7 +339,8 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
               )}
             </DashboardPanel>
           </div>
-          {order.status === "delivered" && order.paymentStatus === "paid" && (
+          {order.status === "delivered" && order.paymentStatus === "paid" && !reviewed && (
+            <div id="leave-review" className="scroll-mt-24">
             <DashboardPanel title="Leave a review" description="Delivered paid orders can be reviewed once. The server prevents duplicate reviews.">
               <form onSubmit={handleSubmitReview} className="grid gap-4 sm:grid-cols-[180px_1fr_auto] sm:items-end">
                 <label className="text-sm font-medium">Rating
@@ -320,7 +354,9 @@ export function BuyerOrderDetailPage({ orderId, basePath = "/dashboard/user/orde
                 <button disabled={submitting} className="h-11 rounded-xl bg-violet-800 px-4 text-sm font-semibold text-white disabled:opacity-50">{submitting ? "Submitting…" : "Submit review"}</button>
               </form>
             </DashboardPanel>
+            </div>
           )}
+          {reviewed && <p role="status" className="text-sm text-slate-500">You have already reviewed this order.</p>}
         </div>
       )}
     </>
